@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Galaxy of Love XXL</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; overflow: hidden;
+    background: radial-gradient(ellipse at center, #000000 0%, #220033 100%);
+    height: 100%;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  #canvas {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0;
+    display: block;
+  }
+  .center-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+    user-select: none;
+  }
+  .center-text h1 {
+    font-size: 160px;
+    margin: 0;
+    color: #ff00cc;
+    text-shadow:
+      0 0 30px #ff00cc,
+      0 0 60px #ff00cc,
+      0 0 90px #ff00cc,
+      0 0 120px #ff00cc;
+  }
+  .center-text h2 {
+    font-size: 110px;
+    margin: 20px 0 0;
+    color: #ff66cc;
+    text-shadow:
+      0 0 25px #ff66cc,
+      0 0 50px #ff66cc,
+      0 0 75px #ff66cc;
+  }
+</style>
+</head>
+<body>
+
+<div class="center-text">
+  <h1>EVELYN LOVI</h1>
+  <h2>ARJENIS PARY</h2>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  let width, height;
+  let stars = [];
+  let hearts = [];
+
+  function random(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+
+  class Star {
+    constructor() {
+      this.reset();
+    }
+    reset() {
+      this.x = random(0, width);
+      this.y = random(0, height);
+      this.radius = random(1.5, 4);
+      this.alpha = random(0.3, 1);
+      this.alphaSpeed = random(0.002, 0.008);
+    }
+    draw() {
+      this.alpha += this.alphaSpeed;
+      if (this.alpha > 1 || this.alpha < 0.3) this.alphaSpeed = -this.alphaSpeed;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${this.alpha})`;
+      ctx.shadowColor = 'white';
+      ctx.shadowBlur = 30;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  class Heart {
+    constructor(angle, distance, speed, size) {
+      this.angle = angle;
+      this.distance = distance;
+      this.speed = speed;
+      this.size = size;
+      this.rotation = 0;
+    }
+    update() {
+      this.angle += this.speed;
+      this.rotation += 0.015;
+    }
+    draw() {
+      const x = width / 2 + Math.cos(this.angle) * this.distance;
+      const y = height / 2 + Math.sin(this.angle) * this.distance;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(this.rotation);
+      ctx.fillStyle = '#ff00cc';
+      ctx.shadowColor = '#ff00cc';
+      ctx.shadowBlur = 40;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-this.size/2, -this.size/2, -this.size, this.size/3, 0, this.size);
+      ctx.bezierCurveTo(this.size, this.size/3, this.size/2, -this.size/2, 0, 0);
+      ctx.fill();
+      ctx.restore();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  function setup() {
+    resize();
+    stars = [];
+    hearts = [];
+    for(let i=0; i<280; i++) stars.push(new Star());
+    const heartCount = 16;
+    for(let i=0; i<heartCount; i++) {
+      const size = random(50, 80);
+      const distance = random(250, 450);
+      const speed = 0.004 + i*0.0015;
+      hearts.push(new Heart((i/heartCount) * Math.PI*2, distance, speed, size));
+    }
+    animate();
+  }
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width;
+    canvas.height = height;
+  }
+  window.addEventListener('resize', resize);
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+    stars.forEach(star => star.draw());
+    hearts.forEach(heart => {
+      heart.update();
+      heart.draw();
+    });
+    requestAnimationFrame(animate);
+  }
+
+  setup();
+</script>
+
+</body>
+</html>
